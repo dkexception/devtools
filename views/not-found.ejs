@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Not Found — DevTools</title>
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <%- include('partials/header', { toolTitle: 'Not Found' }) %>
+
+  <main class="not-found">
+    <h1>404 &mdash; Route Not Found</h1>
+    <p>No tool is registered at <code><%= requestedPath %></code>.</p>
+    <a class="btn btn-primary" href="/">Back to Home</a>
+  </main>
+</body>
+</html>

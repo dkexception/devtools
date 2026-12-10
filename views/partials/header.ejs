@@ -1,0 +1,35 @@
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="brand-link" href="/" title="Back to all tools">
+      <span class="brand-mark">&gt;_</span>
+      <span>DevTools</span>
+    </a>
+    <% if (typeof toolTitle !== 'undefined' && toolTitle) { %>
+      <span class="topbar-sep">/</span>
+      <span class="topbar-title"><%= toolTitle %></span>
+    <% } %>
+  </div>
+  <div class="topbar-right">
+    <% if (typeof tools !== 'undefined' && tools.length > 1) { %>
+      <select
+        class="select-control"
+        aria-label="Switch tool"
+        onchange="if (this.value) window.location.href = this.value"
+      >
+        <option value="/">All Tools</option>
+        <% tools.forEach((item) => { %>
+          <option
+            value="<%= item.route %>"
+            <%= currentPath.startsWith(item.route) ? 'selected' : '' %>
+          >
+            <%= item.name %>
+          </option>
+        <% }) %>
+      </select>
+    <% } %>
+    <span class="pill" title="Runs 100% locally with no network calls">
+      <span class="pill-dot"></span>
+      <span>Offline &bull; :<%= port %></span>
+    </span>
+  </div>
+</header>

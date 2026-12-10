@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JSON Prettifier — DevTools</title>
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="tool-page">
+  <%- include('../../../views/partials/header', { toolTitle: 'JSON Prettifier' }) %>
+
+  <div class="tool-toolbar">
+    <div id="status-indicator" class="status-indicator" role="status" aria-live="polite">
+      Paste JSON below to auto-format
+    </div>
+
+    <div class="tool-toolbar-actions">
+      <select id="indent-select" class="select-control" aria-label="Indentation">
+        <option value="2" selected>2 spaces</option>
+        <option value="4">4 spaces</option>
+        <option value="tab">Tab</option>
+      </select>
+      <button id="format-btn" type="button" class="btn btn-primary" title="Format JSON (Ctrl/Cmd + Enter)">
+        Format
+      </button>
+      <button id="copy-btn" type="button" class="btn" title="Copy to clipboard">
+        Copy
+      </button>
+      <button id="clear-btn" type="button" class="btn" title="Clear editor">
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <main class="editor-shell">
+    <textarea
+      id="json-input"
+      class="code-textarea"
+      placeholder="Paste your JSON here..."
+      spellcheck="false"
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      autofocus
+    ></textarea>
+  </main>
+
+  <script src="/json-prettifier/static/prettifier.js"></script>
+  <script src="/json-prettifier/static/app.js"></script>
+</body>
+</html>

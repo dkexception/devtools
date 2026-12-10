@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DevTools — Local Utilities</title>
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <%- include('partials/header', { toolTitle: null }) %>
+
+  <main class="home-container">
+    <section class="home-header">
+      <h1>Daily DevTools</h1>
+      <p>Fast, 100% offline utilities running locally. Pick a tool to get started.</p>
+    </section>
+
+    <section class="tools-grid">
+      <% tools.forEach((tool) => { %>
+        <a class="tool-card" href="<%= tool.route %>">
+          <div>
+            <div class="tool-card-top">
+              <span class="tool-badge"><%= tool.badge || 'TOOL' %></span>
+              <span class="tool-route"><%= tool.route %></span>
+            </div>
+            <h2 style="margin-top: 12px;"><%= tool.name %></h2>
+            <p><%= tool.description %></p>
+          </div>
+          <span class="tool-card-cta">Open tool &rarr;</span>
+        </a>
+      <% }) %>
+    </section>
+  </main>
+</body>
+</html>
