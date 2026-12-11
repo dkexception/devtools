@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markdown Renderer — DevTools</title>
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="tool-page">
+  <%- include('../../../views/partials/header', { toolTitle: 'Markdown Renderer' }) %>
+
+  <div class="tool-toolbar">
+    <div id="status-indicator" class="status-indicator" role="status" aria-live="polite">
+      Paste or type Markdown on the left to live-render
+    </div>
+
+    <div class="tool-toolbar-actions">
+      <button id="copy-rich-btn" type="button" class="btn btn-primary" title="Copy rendered rich content">
+        Copy
+      </button>
+      <button id="copy-text-btn" type="button" class="btn" title="Copy rendered plain text">
+        Copy Text
+      </button>
+      <button id="copy-html-btn" type="button" class="btn" title="Copy raw HTML markup">
+        Copy HTML
+      </button>
+      <button id="clear-btn" type="button" class="btn" title="Clear editor">
+        Clear
+      </button>
+    </div>
+  </div>
+
+  <main class="split-editor-shell">
+    <section class="split-pane" aria-label="Markdown editor">
+      <div class="pane-header">
+        <span class="pane-title">Markdown</span>
+        <span class="pane-badge">Editable</span>
+      </div>
+      <textarea
+        id="markdown-input"
+        class="code-textarea pane-textarea"
+        placeholder="Paste or type Markdown here..."
+        spellcheck="false"
+        autocomplete="off"
+        autocorrect="off"
+        autocapitalize="off"
+        autofocus
+      ></textarea>
+    </section>
+
+    <section class="split-pane" aria-label="Rendered Markdown preview">
+      <div class="pane-header">
+        <span class="pane-title">Preview</span>
+        <span class="pane-badge">Read-only</span>
+      </div>
+      <div
+        id="markdown-preview"
+        class="markdown-preview"
+        data-placeholder="Rendered output will appear here..."
+        aria-live="polite"
+      ></div>
+    </section>
+  </main>
+
+  <script src="/markdown-render/static/vendor/marked.umd.js"></script>
+  <script src="/markdown-render/static/vendor/purify.min.js"></script>
+  <script src="/markdown-render/static/renderer.js"></script>
+  <script src="/markdown-render/static/app.js"></script>
+</body>
+</html>

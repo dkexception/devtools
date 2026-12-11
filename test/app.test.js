@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { app, PORT } = require('../index');
 const { prettifyJson } = require('../tools/json-prettifier/prettifier');
+const { renderMarkdown } = require('../tools/markdown-render/renderer');
 
 function request(server, method, reqPath, body) {
   return new Promise((resolve, reject) => {
@@ -98,6 +99,74 @@ test('Express routes render home, JSON prettifier, static assets, API, and 404',
     const notFound = await request(server, 'GET', '/does-not-exist');
     assert.equal(notFound.status, 404);
     assert.match(notFound.body, /404/);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test('renderMarkdown supports GFM features, empty input, and sanitizes unsafe HTML', () => {
+  const empty = renderMarkdown('   \n  ');
+  assert.equal(empty.ok, true);
+  assert.equal(empty.empty, true);
+  assert.equal(empty.html, '');
+
+  const gfm = renderMarkdown('# Title\n\n- [x] Task\n\n~~old~~ [link](https://example.com)\n\n| A | B |\n| - | - |\n| 1 | 2 |');
+  assert.equal(gfm.ok, true);
+  assert.equal(gfm.empty, false);
+  assert.match(gfm.html, /<h1>Title<\/h1>/);
+  assert.match(gfm.html, /type="checkbox"/);
+  assert.match(gfm.html, /<del>old<\/del>/);
+  assert.match(gfm.html, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(gfm.html, /<table>/);
+
+  const unsafe = renderMarkdown('Hello <script>alert(1)</script><img src="x" onerror="alert(2)"> [bad](javascript:alert(3))');
+  assert.equal(unsafe.ok, true);
+  assert.doesNotMatch(unsafe.html, /<script/i);
+  assert.doesNotMatch(unsafe.html, /onerror/i);
+  assert.doesNotMatch(unsafe.html, /javascript:/i);
+});
+
+test('Express routes render Markdown Renderer, offline vendor assets, API, and tool switcher', async () => {
+  const server = await new Promise((resolve) => {
+    const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  });
+
+  try {
+    const home = await request(server, 'GET', '/');
+    assert.equal(home.status, 200);
+    assert.match(home.body, /Markdown Renderer/);
+    assert.match(home.body, /href="\/markdown-render"/);
+
+    const mdPage = await request(server, 'GET', '/markdown-render');
+    assert.equal(mdPage.status, 200);
+    assert.match(mdPage.body, /id="markdown-input"/);
+    assert.match(mdPage.body, /id="markdown-preview"/);
+    assert.match(mdPage.body, /id="copy-rich-btn"/);
+    assert.match(mdPage.body, /id="copy-text-btn"/);
+    assert.match(mdPage.body, /id="copy-html-btn"/);
+    assert.match(mdPage.body, /id="clear-btn"/);
+    assert.match(mdPage.body, /aria-label="Switch tool"/);
+
+    const markedJs = await request(server, 'GET', '/markdown-render/static/vendor/marked.umd.js');
+    assert.equal(markedJs.status, 200);
+
+    const purifyJs = await request(server, 'GET', '/markdown-render/static/vendor/purify.min.js');
+    assert.equal(purifyJs.status, 200);
+
+    const rendererJs = await request(server, 'GET', '/markdown-render/static/renderer.js');
+    assert.equal(rendererJs.status, 200);
+
+    const appJs = await request(server, 'GET', '/markdown-render/static/app.js');
+    assert.equal(appJs.status, 200);
+
+    const apiRender = await request(server, 'POST', '/markdown-render/api/render', {
+      text: '## Hello\n\n**World**',
+    });
+    assert.equal(apiRender.status, 200);
+    const parsed = JSON.parse(apiRender.body);
+    assert.equal(parsed.ok, true);
+    assert.match(parsed.html, /<h2>Hello<\/h2>/);
+    assert.match(parsed.html, /<strong>World<\/strong>/);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }

@@ -1,6 +1,6 @@
 # DevTools Architecture & Project Context
 
-> **Last updated:** 2026-12-10  
+> **Last updated:** 2026-12-11  
 > **Purpose:** Complete engineering context, architecture reference, design decisions, and instructions for future developers or AI agents extending this repository.
 
 ---
@@ -17,8 +17,8 @@
 
 ### Planned Tool Roadmap
 1. **JSON Prettifier** (`/json-prettifier`) — **Implemented**
-2. **Quick Text File Generator** — *Planned* (pending clarification on browser download vs. saving directly to disk)
-3. **Quick Markdown Renderer** — *Planned* (pending clarification on live split-pane preview vs. paste-and-render + export)
+2. **Markdown Renderer** (`/markdown-render`) — **Implemented**
+3. **Quick Text File Generator** — *Planned* (pending clarification on browser download vs. saving directly to disk)
 4. Future daily utilities (each mounted under its own route and registered in `index.js`).
 
 ---
@@ -28,7 +28,7 @@
 - **Project scaffolding & Git setup**
   - Initialized Node project (`package.json`, `type: commonjs`) and Git repository on `main`.
   - Configured `.gitignore` to ignore `node_modules/`, `.DS_Store`, `*.log`, and `.env`.
-  - Installed `express` (`^5.3.0`) and `ejs` (`^7.0.2`).
+  - Installed `express` (`^5.3.0`), `ejs` (`^7.0.2`), `marked` (`^18.4.1`), and `dompurify` (`^3.5.1`).
   - Configured `npm start` (`node index.js`), `npm run dev` (`node --watch index.js`), and `npm test` (`node --test test/*.test.js`).
 - **Scalable Express Server & Shared UI**
   - `index.js` runs on port `2611` (`process.env.PORT` override supported), exposes tool metadata and `currentPath` via `res.locals`, mounts every registered tool router automatically, renders the home page (`/`), and handles unknown routes (`404`).
@@ -42,8 +42,14 @@
   - Indentation selector (`2 spaces`, `4 spaces`, `Tab`).
   - Invalid JSON stays untouched in the textarea with a red border/glow (`.has-error`) and an inline error status indicator showing the syntax error message.
   - Exposes `POST /json-prettifier/api/format` backed by the same shared `prettifier.js` module.
+- **Tool 2: Markdown Renderer (`/markdown-render`)**
+  - Full-viewport 2-pane split workspace (`.split-editor-shell`): editable raw Markdown `<textarea>` on the left, read-only live rendered preview on the right.
+  - Live-renders as you type or paste using a local UMD module (`renderer.js`) powered by `marked` (GFM enabled: headings, tables, task lists, strikethrough, fenced code blocks, autolinks) and sanitized via `DOMPurify` (browser) / fallback HTML sanitizer (Node).
+  - External `http(s)://` links in preview open safely with `target="_blank" rel="noopener noreferrer"`.
+  - Toolbar includes **Copy** (rich rendered `text/html` via `ClipboardItem` / DOM selection fallback), **Copy Text** (plain text), **Copy HTML** (raw sanitized HTML markup), and **Clear**, plus live word/character status.
+  - Exposes `POST /markdown-render/api/render` and serves local vendor bundles (`/markdown-render/static/vendor/marked.umd.js`, `/markdown-render/static/vendor/purify.min.js`) directly from `node_modules/` with zero network calls.
 - **Automated Tests**
-  - `test/app.test.js` using Node's built-in `node:test` and `node:assert/strict` verifies default port `2611`, `prettifyJson` unit behavior, and HTTP responses for `/`, `/json-prettifier`, static assets, `POST /json-prettifier/api/format`, and `404` handling.
+  - `test/app.test.js` using Node's built-in `node:test` and `node:assert/strict` verifies default port `2611`, `prettifyJson` and `renderMarkdown` unit behavior (including GFM and XSS sanitization), and HTTP responses for `/`, `/json-prettifier`, `/markdown-render`, static/vendor assets, API endpoints, and `404` handling.
 
 ---
 
@@ -60,6 +66,7 @@ flowchart TD
     SharedLocals --> NotFound["404 Catch-all -> views/not-found.ejs"]
 
     Registry --> JsonTool["/json-prettifier Router (tools/json-prettifier/index.js)"]
+    Registry --> MdTool["/markdown-render Router (tools/markdown-render/index.js)"]
     Registry -. "Future tool registration" .-> FutureTool["/new-tool Router (tools/new-tool/index.js)"]
 
     JsonTool --> JsonView["GET / -> tools/json-prettifier/views/index.ejs"]
@@ -68,6 +75,13 @@ flowchart TD
     JsonView --> SharedHeader["views/partials/header.ejs"]
     JsonView --> PrettifierUMD["Shared UMD Logic (prettifier.js)"]
     JsonApi --> PrettifierUMD
+
+    MdTool --> MdView["GET / -> tools/markdown-render/views/index.ejs"]
+    MdTool --> MdStatic["GET /static/* -> public/, vendor/, renderer.js"]
+    MdTool --> MdApi["POST /api/render -> renderer.js"]
+    MdView --> SharedHeader
+    MdView --> RendererUMD["Shared UMD Logic (renderer.js)"]
+    MdApi --> RendererUMD
 ```
 
 ### Directory Structure
@@ -89,13 +103,20 @@ devtools/
 │   ├── home.ejs                          # Dynamic grid of all registered tools
 │   └── not-found.ejs                     # 404 page
 ├── tools/
-│   └── json-prettifier/
-│       ├── index.js                      # Tool Express router (UI + API + static)
-│       ├── prettifier.js                 # UMD JS formatter shared by Node & browser
+│   ├── json-prettifier/
+│   │   ├── index.js                      # Tool Express router (UI + API + static)
+│   │   ├── prettifier.js                 # UMD JS formatter shared by Node & browser
+│   │   ├── views/
+│   │   │   └── index.ejs                 # Tool UI (includes shared header partial)
+│   │   └── public/
+│   │       └── app.js                    # Client DOM & clipboard event handlers
+│   └── markdown-render/
+│       ├── index.js                      # Tool Express router (UI + API + vendor/static)
+│       ├── renderer.js                   # UMD Markdown renderer + sanitizer (marked + DOMPurify)
 │       ├── views/
-│       │   └── index.ejs                 # Tool UI (includes shared header partial)
+│       │   └── index.ejs                 # Split-pane UI (includes shared header partial)
 │       └── public/
-│           └── app.js                    # Client DOM & clipboard event handlers
+│           └── app.js                    # Live preview & rich/plain/HTML copy handlers
 └── test/
     └── app.test.js                       # Node test suite (unit + HTTP route tests)
 ```

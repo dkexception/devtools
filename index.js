@@ -18,6 +18,14 @@ const tools = [
     badge: 'JSON',
     router: require('./tools/json-prettifier'),
   },
+  {
+    id: 'markdown-render',
+    name: 'Markdown Renderer',
+    description: 'Write or paste Markdown for live GFM preview and copy as rich text, plain text, or HTML.',
+    route: '/markdown-render',
+    badge: 'MD',
+    router: require('./tools/markdown-render'),
+  },
 ];
 
 const app = express();

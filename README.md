@@ -18,8 +18,12 @@ No authentication, no external CDNs, and no internet calls—just launch the ser
   - Supports manual editing without interrupting typing, plus a **Format** button (`Ctrl/Cmd + Enter`), **Copy** to clipboard, **Clear**, and indentation options (`2 spaces`, `4 spaces`, `Tab`).
   - Preserves invalid JSON as-is while highlighting the editor border in red and showing the syntax error message.
   - Includes a local `POST /json-prettifier/api/format` endpoint.
+- **Markdown Renderer (`/markdown-render`)**
+  - Full-screen 2-pane split workspace: editable Markdown editor on the left, read-only live preview on the right.
+  - Supports GitHub Flavored Markdown (headings, tables, task lists, strikethrough, fenced code blocks, autolinks) using local `marked` + `DOMPurify` with zero external calls.
+  - Includes **Copy** (rich rendered content), **Copy Text** (plain text), **Copy HTML** (raw sanitized HTML), and **Clear**, plus a local `POST /markdown-render/api/render` endpoint.
 - **Automated Test Suite (`test/app.test.js`)**
-  - Covers default port config, JSON formatting/error handling, and Express route responses using Node's built-in `node --test` runner.
+  - Covers default port config, JSON formatting, GFM Markdown rendering & sanitization, and Express route responses using Node's built-in `node --test` runner.
 - **Architecture & Agent Context (`docs/architecture-and-context.md`)**
   - Documents architecture, Mermaid flow diagram, design decisions, and instructions for adding future tools.
 
